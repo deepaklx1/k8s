@@ -53,12 +53,10 @@ def get_access_token():
         print(f"Response: {response}")
         return None
 
-def get_open_positions(access_token):
+def get_open_positions(fyers):
     """
     Fetches and prints the current open positions with robust error handling.
     """
-    fyers = fyersModel.FyersModel(client_id=client_id, is_async=False, token=access_token, log_path=".")
-
     try:
         positions_response = fyers.positions()
 
@@ -97,6 +95,21 @@ def get_open_positions(access_token):
     except Exception as e:
         print(f"An unexpected error occurred: {e}")
 
+def place_order(fyers, order_data):
+    """
+    Places a single order with the given data.
+    """
+    try:
+        response = fyers.place_order(data=order_data)
+        if response.get("code") == 200:
+            print(f"Successfully placed order. Order ID: {response.get('id')}")
+        else:
+            print(f"Failed to place order: {response.get('message')}")
+        return response
+    except Exception as e:
+        print(f"An unexpected error occurred while placing order: {e}")
+        return None
+
 if __name__ == "__main__":
     print("Connecting to Fyers API...")
 
@@ -110,5 +123,27 @@ if __name__ == "__main__":
         if access_token:
             print("\nSuccessfully generated access token!")
 
+            # Initialize the FyersModel instance
+            fyers = fyersModel.FyersModel(client_id=client_id, is_async=False, token=access_token, log_path=".")
+
             # Step 2: Get Open Positions
-            get_open_positions(access_token)
+            get_open_positions(fyers)
+
+            # --- Example of Placing an Order ---
+            # Uncomment the following lines to place an order.
+            # Make sure to set the correct symbol and other details.
+            #
+            # order_details = {
+            #     "symbol": "NSE:SBIN-EQ",  # e.g., "NSE:SBIN-EQ"
+            #     "qty": 1,
+            #     "type": 2,  # 1 for Limit, 2 for Market
+            #     "side": 1,  # 1 for Buy, -1 for Sell
+            #     "productType": "INTRADAY",  # "INTRADAY", "CNC", "MARGIN", "CO"
+            #     "limitPrice": 0,  # Required for Limit order, 0 for Market
+            #     "stopPrice": 0,   # Required for Stoploss order, 0 for others
+            #     "validity": "DAY",
+            #     "disclosedQty": 0,
+            #     "offlineOrder": False,
+            # }
+            # print("\n--- Placing Example Order ---")
+            # place_order(fyers, order_details)
